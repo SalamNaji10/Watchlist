@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clean Watchlist Tracker | متتبع المشاهدة النظيف</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Eye-Friendly Cyber Dark Palette (Default) */
+      --bg-main: #090e17;
+      --bg-grid: rgba(45, 212, 191, 0.03);
+      --bg-panel: #0d1420;
+      --bg-row: #111927;
+      --bg-row-hover: #162033;
+      --bg-input: #0b111c;
+      --bg-btn-inactive: rgba(148, 163, 184, 0.08);
+      --bg-btn-inactive-hover: rgba(56, 189, 248, 0.12);
+
+      --border-subtle: rgba(56, 189, 248, 0.15);
+      --border-strong: rgba(45, 212, 191, 0.35);
+
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-teal: #2dd4bf;
+      --accent-sky: #38bdf8;
+      --glow-soft: 0 0 12px rgba(45, 212, 191, 0.15);
+
+      /* Media Type Badges */
+      --badge-series-bg: #eab308;
+      --badge-series-text: #0f172a;
+      --badge-movie-bg: #0284c7;
+      --badge-movie-text: #f8fafc;
+
+      /* Status Colors */
+      --status-emerald: #10b981;
+      --status-emerald-bg: rgba(16, 185, 129, 0.18);
+      --status-emerald-border: rgba(16, 185, 129, 0.4);
+
+      --status-cyan: #38bdf8;
+      --status-cyan-bg: rgba(56, 189, 248, 0.18);
+      --status-cyan-border: rgba(56, 189, 248, 0.42);
+
+      --status-rose: #f43f5e;
+      --status-rose-bg: rgba(244, 63, 94, 0.16);
+      --status-rose-border: rgba(244, 63, 94, 0.38);
+
+      --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --modal-backdrop: rgba(5, 8, 15, 0.78);
+    }
+
+    [data-theme="light"] {
+      /* Low-Glare Cool-Mist Light Mode */
+      --bg-main: #f1f5f9;
+      --bg-grid: rgba(2, 132, 199, 0.04);
+      --bg-panel: #f8fafc;
+      --bg-row: #ffffff;
+      --bg-row-hover: #f0f9ff;
+      --bg-input: #ffffff;
+      --bg-btn-inactive: #f1f5f9;
+      --bg-btn-inactive-hover: #e0f2fe;
+
+      --border-subtle: rgba(148, 163, 184, 0.35);
+      --border-strong: rgba(2, 132, 199, 0.45);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent-teal: #0d9488;
+      --accent-sky: #0284c7;
+      --glow-soft: 0 4px 12px rgba(2, 132, 199, 0.12);
+
+      --status-emerald: #059669;
+      --status-emerald-bg: rgba(16, 185, 129, 0.14);
+      --status-emerald-border: rgba(5, 150, 105, 0.35);
+
+      --status-cyan: #0284c7;
+      --status-cyan-bg: rgba(2, 132, 199, 0.13);
+      --status-cyan-border: rgba(2, 132, 199, 0.35);
+
+      --status-rose: #e11d48;
+      --status-rose-bg: rgba(244, 63, 94, 0.12);
+      --status-rose-border: rgba(225, 29, 72, 0.32);
+
+      --shadow-panel: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --modal-backdrop: rgba(15, 23, 42, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding: 24px 16px 56px;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header & Top Toolbar */
+    .top-header {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow-panel);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.18), rgba(56, 189, 248, 0.15));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      box-shadow: var(--glow-soft);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cyber-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent-teal);
+      background: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tool-btn {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-row);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-row-hover);
+      border-color: var(--border-strong);
+      box-shadow: var(--glow-soft);
+      color: var(--accent-teal);
+    }
+
+    /* Cyber HUD Stats Bar */
+    .hud-stats {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--accent-teal);
+      line-height: 1.2;
+    }
+
+    .stat-card.series .stat-value { color: #eab308; }
+    .stat-card.movies .stat-value { color: #38bdf8; }
+    .stat-card.downloaded .stat-value { color: var(--status-emerald); }
+    .stat-card.watched .stat-value { color: var(--status-cyan); }
+    .stat-card.kids .stat-value { color: #34d399; }
+
+    /* Search & Filter Panel */
+    .controls-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 0.95rem;
+    }
+
+    .search-input {
+      width: 100%;
+      font-family: 'Cairo', 'Inter', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 10px 40px 10px 38px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-teal);
+      box-shadow: var(--glow-soft);
+    }
+
+    .clear-search-btn {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .clear-search-btn.visible {
+      display: inline-block;
+    }
+
+    .clear-search-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-btn-inactive);
+    }
+
+    .results-count {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .results-count span {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent-sky);
+      font-weight: 700;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-group-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-left: 4px;
+      min-width: 82px;
+    }
+
+    .filter-pill {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-btn-inactive);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      background: var(--bg-btn-inactive-hover);
+    }
+
+    .filter-pill.active {
+      color: var(--accent-teal);
+      background: rgba(45, 212, 191, 0.14);
+      border-color: var(--accent-teal);
+      box-shadow: var(--glow-soft);
+    }
+
+    /* Watchlist Container & Strict Horizontal Rows */
+    .watchlist-container {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-panel);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .watchlist-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Each horizontal row uses dir="ltr" so Left Side is physically Left, Right Side is physically Right */
+    .watch-row {
+      direction: ltr;
+      background: var(--bg-row);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .watch-row:hover {
+      background: var(--bg-row-hover);
+      border-color: var(--border-strong);
+      box-shadow: var(--glow-soft);
+    }
+
+    /* Left Side of Every Row (LTR alignment) */
+    .row-left {
+      direction: ltr;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .type-badge {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      min-width: 68px;
+      text-align: center;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      user-select: none;
+    }
+
+    .type-badge:hover {
+      transform: scale(1.04);
+      filter: brightness(1.06);
+    }
+
+    .type-badge.series {
+      background-color: var(--badge-series-bg);
+      color: var(--badge-series-text);
+    }
+
+    .type-badge.movie {
+      background-color: var(--badge-movie-bg);
+      color: var(--badge-movie-text);
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .eng-title {
+      font-family: 'Inter', 'JetBrains Mono', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: left;
+      letter-spacing: -0.01em;
+    }
+
+    .copy-btn {
+      background: var(--bg-btn-inactive);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 7px;
+      padding: 2px 7px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
+      background: rgba(45, 212, 191, 0.12);
+    }
+
+    .delete-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 2px 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .delete-btn:hover {
+      color: var(--status-rose);
+      border-color: var(--status-rose-border);
+      background: var(--status-rose-bg);
+    }
+
+    .ar-desc {
+      direction: rtl;
+      text-align: left;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Right Side of Every Row (RTL alignment, 3 neat uniform columns) */
+    .row-right {
+      direction: rtl;
+      display: grid;
+      grid-template-columns: repeat(3, 138px);
+      gap: 8px;
+      flex-shrink: 0;
+      align-items: center;
+    }
+
+    .status-btn {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-btn-inactive);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+      user-select: none;
+      width: 100%;
+    }
+
+    .status-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-btn-inactive-hover);
+      color: var(--text-primary);
+    }
+
+    /* Active State: Downloaded */
+    .status-btn.downloaded.active {
+      background: var(--status-emerald-bg);
+      border-color: var(--status-emerald-border);
+      color: var(--status-emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.14);
+    }
+
+    /* Active State: Watched */
+    .status-btn.watched.active {
+      background: var(--status-cyan-bg);
+      border-color: var(--status-cyan-border);
+      color: var(--status-cyan);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
+    }
+
+    /* Age Rating Toggle */
+    .status-btn.rating-kids {
+      background: var(--status-emerald-bg);
+      border-color: var(--status-emerald-border);
+      color: var(--status-emerald);
+    }
+
+    .status-btn.rating-kids:hover {
+      filter: brightness(1.08);
+    }
+
+    .status-btn.rating-adult {
+      background: var(--status-rose-bg);
+      border-color: var(--status-rose-border);
+      color: var(--status-rose);
+    }
+
+    .status-btn.rating-adult:hover {
+      filter: brightness(1.08);
+    }
+
+    /* Bottom "+ Add New Title" Container (aligned under the left title column) */
+    .list-footer-action {
+      direction: ltr;
+      display: flex;
+      justify-content: flex-start;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-subtle);
+      margin-top: 4px;
+    }
+
+    .add-new-btn {
+      direction: rtl;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #090e17;
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-sky));
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(45, 212, 191, 0.25);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+
+    .add-new-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 6px 20px rgba(45, 212, 191, 0.35);
+    }
+
+    .add-new-btn .plus-icon {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 42px 20px;
+      color: var(--text-secondary);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    .empty-state p {
+      font-size: 0.96rem;
+      margin-bottom: 12px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: modalFadeIn 0.2s ease-out;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      background: var(--bg-btn-inactive);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .form-input, .form-select {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-input.ltr-input {
+      direction: ltr;
+      text-align: left;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent-teal);
+    }
+
+    .radio-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .radio-option {
+      position: relative;
+    }
+
+    .radio-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-row);
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+    }
+
+    .radio-option input:checked + .radio-label.series-opt {
+      background: rgba(234, 179, 8, 0.16);
+      border-color: #eab308;
+      color: #eab308;
+    }
+
+    .radio-option input:checked + .radio-label.movie-opt {
+      background: rgba(2, 132, 199, 0.18);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .radio-option input:checked + .radio-label.kids-opt {
+      background: var(--status-emerald-bg);
+      border-color: var(--status-emerald-border);
+      color: var(--status-emerald);
+    }
+
+    .radio-option input:checked + .radio-label.adult-opt {
+      background: var(--status-rose-bg);
+      border-color: var(--status-rose-border);
+      color: var(--status-rose);
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .btn-cancel {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 10px;
+      background: var(--bg-btn-inactive);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 9px 22px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent-teal), var(--accent-sky));
+      color: #090e17;
+      cursor: pointer;
+    }
+
+    /* Cyber Toast Notification */
+    .cyber-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-panel);
+      color: var(--accent-teal);
+      border: 1px solid var(--accent-teal);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), var(--glow-soft);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 2000;
+    }
+
+    .cyber-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .hud-stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .watch-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      .row-right {
+        grid-template-columns: repeat(3, 1fr);
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hud-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .row-left {
+        align-items: flex-start;
+      }
+      .row-right {
+        grid-template-columns: 1fr;
+      }
+      .list-footer-action {
+        justify-content: center;
+      }
+      .add-new-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header & Backup / Theme Controls -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">🎬</div>
+        <div>
+          <h1 class="brand-title">متتبع الأفلام والمسلسلات النظيف</h1>
+          <div class="brand-subtitle">
+            <span>قائمة المشاهدة الشخصية الآمنة</span>
+            <span class="cyber-tag">CLEAN-WATCH // CYBER-HUD</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button type="button" class="tool-btn" id="themeToggleBtn" title="تبديل الوضع الليلي / النهاري">
+          <span id="themeIcon">☀️</span>
+          <span id="themeText">الوضع الفاتح</span>
+        </button>
+        <button type="button" class="tool-btn" id="exportBtn">
+          <span>📤</span>
+          <span>تصدير نسخة احتياطية</span>
+        </button>
+        <button type="button" class="tool-btn" id="importBtn">
+          <span>📥</span>
+          <span>استيراد نسخة</span>
+        </button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" />
+      </div>
+    </header>
+
+    <!-- Top Cyber HUD Stats Bar -->
+    <section class="hud-stats" aria-label="إحصائيات القائمة">
+      <div class="stat-card">
+        <span class="stat-label">إجمالي الأعمال</span>
+        <span class="stat-value" id="statTotal">0</span>
+      </div>
+      <div class="stat-card series">
+        <span class="stat-label">المسلسلات</span>
+        <span class="stat-value" id="statSeries">0</span>
+      </div>
+      <div class="stat-card movies">
+        <span class="stat-label">الأفلام</span>
+        <span class="stat-value" id="statMovies">0</span>
+      </div>
+      <div class="stat-card downloaded">
+        <span class="stat-label">تم التنزيل</span>
+        <span class="stat-value" id="statDownloaded">0</span>
+      </div>
+      <div class="stat-card watched">
+        <span class="stat-label">تمت المشاهدة</span>
+        <span class="stat-value" id="statWatched">0</span>
+      </div>
+      <div class="stat-card kids">
+        <span class="stat-label">مناسب للأطفال</span>
+        <span class="stat-value" id="statKids">0</span>
+      </div>
+    </section>
+
+    <!-- Search & Filter Pills -->
+    <section class="controls-panel" aria-label="البحث والتصفية">
+      <div class="search-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="ابحث بالاسم الإنجليزي أو الوصف العربي (مثال: Mentalist، تحقيق، عائلي)..."
+            autocomplete="off"
+          />
+          <button type="button" id="clearSearchBtn" class="clear-search-btn" title="مسح البحث">✕</button>
+        </div>
+        <div class="results-count">
+          النتائج المعروضة: <span id="visibleCount">0</span> من <span id="totalCountSmall">0</span>
+        </div>
+      </div>
+
+      <div class="filter-group" id="categoryFilters">
+        <span class="filter-group-label">النوع والفئة:</span>
+        <button type="button" class="filter-pill active" data-cat="all">الكل</button>
+        <button type="button" class="filter-pill" data-cat="series">المسلسلات (أصفر)</button>
+        <button type="button" class="filter-pill" data-cat="movie">الأفلام (أزرق)</button>
+        <button type="button" class="filter-pill" data-cat="أفلام التحقيق والأكشن">أفلام التحقيق والأكشن</button>
+        <button type="button" class="filter-pill" data-cat="أفلام سهرة الفتيات والعائلة">أفلام سهرة الفتيات والعائلة</button>
+      </div>
+
+      <div class="filter-group" id="statusFilters">
+        <span class="filter-group-label">الحالة والتصنيف:</span>
+        <button type="button" class="filter-pill active" data-status="all">الكل</button>
+        <button type="button" class="filter-pill" data-status="kids">مناسب للأطفال فقط</button>
+        <button type="button" class="filter-pill" data-status="adult">+15 فقط</button>
+        <button type="button" class="filter-pill" data-status="downloaded">تم التنزيل</button>
+        <button type="button" class="filter-pill" data-status="not-downloaded">لم يُنزّل بعد</button>
+        <button type="button" class="filter-pill" data-status="watched">تمت المشاهدة</button>
+        <button type="button" class="filter-pill" data-status="not-watched">لم يُشاهد بعد</button>
+      </div>
+    </section>
+
+    <!-- Horizontal Row Watchlist Container -->
+    <main class="watchlist-container">
+      <div class="watchlist-rows" id="watchlistRows"></div>
+
+      <!-- Bottom "+ Add New Title" Button (aligned under left title column) -->
+      <div class="list-footer-action">
+        <button type="button" class="add-new-btn" id="openAddModalBtn">
+          <span class="plus-icon">+</span>
+          <span>إضافة فيلم أو مسلسل جديد</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add New Title Modal -->
+  <div class="modal-overlay" id="addModalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitleText">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitleText">إضافة فيلم أو مسلسل جديد</h2>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="إغلاق">✕</button>
+      </div>
+
+      <form id="addTitleForm" class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="newTitleInput">الاسم بالإنجليزية + السنة</label>
+          <input
+            type="text"
+            id="newTitleInput"
+            class="form-input ltr-input"
+            placeholder="Inception (2010)"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <span class="form-label">نوع العمل</span>
+          <div class="radio-row">
+            <label class="radio-option">
+              <input type="radio" name="newType" value="series" />
+              <span class="radio-label series-opt">مسلسل (أصفر)</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="newType" value="movie" checked />
+              <span class="radio-label movie-opt">فيلم (أزرق)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="newCategorySelect">الفئة</label>
+          <select id="newCategorySelect" class="form-select">
+            <option value="المسلسلات">المسلسلات</option>
+            <option value="أفلام التحقيق والأكشن" selected>أفلام التحقيق والأكشن</option>
+            <option value="أفلام سهرة الفتيات والعائلة">أفلام سهرة الفتيات والعائلة</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="newDescInput">وصف عربي مختصر</label>
+          <input
+            type="text"
+            id="newDescInput"
+            class="form-input"
+            placeholder="مثال: تحقيق وغموض في عالم الأحلام (نظيف)"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <span class="form-label">التصنيف العمري</span>
+          <div class="radio-row">
+            <label class="radio-option">
+              <input type="radio" name="newRating" value="kids" checked />
+              <span class="radio-label kids-opt">🧸 مناسب للأطفال</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="newRating" value="adult" />
+              <span class="radio-label adult-opt">🎬 +15</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="cancelModalBtn">إلغاء</button>
+          <button type="submit" class="btn-submit">+ حفظ وإضافة للقائمة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cyber Toast Notification -->
+  <div class="cyber-toast" id="cyberToast" role="status" aria-live="polite">
+    <span>⚡</span>
+    <span id="toastMessage">تم نسخ الاسم</span>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'clean_cyber_watchlist_v1';
+      const THEME_KEY = 'clean_cyber_watchlist_theme_v1';
+
+      // Pre-loaded Dataset (All 37 Titles)
+      const INITIAL_DATASET = [
+        // TV Series (1 - 15)
+        {
+          id: 'item-1',
+          title: 'The Mentalist (2008)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: '7 مواسم — تحقيق ودهاء نفسي وقراءة لغة الجسد (نظيف جداً)',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-2',
+          title: 'Criminal Minds (2005)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: '15+ موسماً — تحليل نفسي وجرائم (نظيف من العري)',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-3',
+          title: 'Fool Me Once (2024)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'موسم واحد، 8 حلقات — غموض وتحقيق عائلي',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-4',
+          title: 'Departure (2019)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: '6 حلقات لكل موسم — تحقيق في اختفاء طائرة وحوادث غامضة',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-5',
+          title: 'Signal (2016)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'موسم واحد — تحقيق عبر الزمن بين الحاضر وعام 1989',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-6',
+          title: 'Kairos (2020)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'موسم واحد — سباق مع الزمن عبر الهاتف لإنقاذ طفلة مخطوفة',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-7',
+          title: '365: Repeat the Year (2020)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'موسم واحد، 12 حلقة — عودة بالزمن سنة كاملة ولغز تحقيق',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-8',
+          title: 'Shining Girls (2022)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'موسم واحد، 8 حلقات — تحقيق بوليسي عبر حقب زمنية مختلفة',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-9',
+          title: 'Hijack (2023)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'موسمان، 7 حلقات لكل موسم — اختطاف طائرة وتشويق في الزمن الحقيقي',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-10',
+          title: 'Silo (2023)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'موسمان — ألغاز وخيال علمي في مدينة معزولة تحت الأرض',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-11',
+          title: 'The Terminal List (2022)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'موسمان، 8 حلقات لكل موسم — أكشن وتخطيط عسكري (0% مشاهد مخلة)',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-12',
+          title: 'Lupin (2021)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'أجزاء قصيرة من 5 إلى 7 حلقات — سرقات ذكية وتخطيط عبقري',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-13',
+          title: 'The Trauma Code: Heroes on Call (2025)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'موسم واحد، 8 حلقات — دراما طبية وجراحة طوارئ سريعة',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-14',
+          title: 'The Artful Dodger (2023)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'موسم واحد، 8 حلقات — جراحة دقيقة وسرقات ذكية',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-15',
+          title: 'A Man on the Inside (2024)',
+          type: 'series',
+          category: 'المسلسلات',
+          desc: 'موسمان، 8 حلقات لكل موسم — كوميديا دافئة وتحقيق لطيف',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+
+        // Investigation & Action Movies (16 - 23)
+        {
+          id: 'item-16',
+          title: 'Flightplan (2005)',
+          type: 'movie',
+          category: 'أفلام التحقيق والأكشن',
+          desc: 'لغز اختفاء طفلة على متن طائرة عملاقة',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-17',
+          title: 'Knowing (2009)',
+          type: 'movie',
+          category: 'أفلام التحقيق والأكشن',
+          desc: 'فك شفرة أرقام تتنبأ بالكوارث في سباق مع الزمن',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-18',
+          title: 'Source Code (2011)',
+          type: 'movie',
+          category: 'أفلام التحقيق والأكشن',
+          desc: 'تكرار آخر 8 دقائق في قطار لكشف منفذ تفجير',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-19',
+          title: 'In the Shadow of the Moon (2019)',
+          type: 'movie',
+          category: 'أفلام التحقيق والأكشن',
+          desc: 'مطاردة قاتل يظهر كل 9 سنوات عبر الزمن',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-20',
+          title: 'Frequency (2000)',
+          type: 'movie',
+          category: 'أفلام التحقيق والأكشن',
+          desc: 'تواصل بين محقق ووالده الراحل عبر الزمن لحل جريمة',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-21',
+          title: 'The Italian Job (2003)',
+          type: 'movie',
+          category: 'أفلام التحقيق والأكشن',
+          desc: 'تخطيط ذكي لسرقة كبرى ومطاردات سيارات',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-22',
+          title: 'Ford v Ferrari (2019)',
+          type: 'movie',
+          category: 'أفلام التحقيق والأكشن',
+          desc: 'قصة حقيقية حماسية عن سباقات السيارات والهندسة',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-23',
+          title: 'Now You See Me (2013)',
+          type: 'movie',
+          category: 'أفلام التحقيق والأكشن',
+          desc: 'سرقات بنكية ذكية بالخدع البصرية ومطاردة FBI',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+
+        // Girls' Night & Family Movies (24 - 37)
+        {
+          id: 'item-24',
+          title: 'Playing with Fire (2019)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'رجال إطفاء يرعون ثلاثة أطفال مشاغبين',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-25',
+          title: 'The Spy Next Door (2010)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'عميل سري يجالس أطفالاً وسط مطاردات مضحكة',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-26',
+          title: 'The Game Plan (2007)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'لاعب مشهور يكتشف فجأة أن لديه ابنة بعمر 8 سنوات',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-27',
+          title: 'Cheaper by the Dozen (2003)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'عائلة من 12 ابناً وسط مواقف ومقالب مضحكة',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-28',
+          title: 'Night at the Museum (2006)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'تماثيل متحف تدبّ فيها الحياة ليلاً',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-29',
+          title: 'Enola Holmes (2020)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'مغامرة شقيقة شارلوك هولمز الصغرى للبحث عن والدتها',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-30',
+          title: 'National Treasure (2004)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'فك شفرات وألغاز تاريخية للوصول إلى كنز مفقود',
+          kidFriendly: true,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-31',
+          title: 'Escape Room (2019)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'ستة أشخاص يتعاونون لفك ألغاز غرف مغلقة للنجاة',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-32',
+          title: 'A Quiet Place (2018)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'عائلة تعيش في صمت تام هرباً من كائنات تصطاد بالصوت',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-33',
+          title: 'M3GAN (2022)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'دمية ذكاء اصطناعي تخرج برمجتها عن السيطرة',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-34',
+          title: 'Insidious (2010)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'رعب أشباح تقليدي ومفاجآت مرعبة للسهرة',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-35',
+          title: 'The Village (2004)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'غموض ورعب نفسي في قرية معزولة محاطة بغابة غامضة',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-36',
+          title: 'Lights Out (2016)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'كيان مرعب لا يظهر إلا عند إطفاء الأضواء (81 دقيقة)',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        },
+        {
+          id: 'item-37',
+          title: 'The Others (2001)',
+          type: 'movie',
+          category: 'أفلام سهرة الفتيات والعائلة',
+          desc: 'رعب نفسي كلاسيكي في قصر معزول بنهاية صادمة',
+          kidFriendly: false,
+          downloaded: false,
+          watched: false,
+          userAdded: false
+        }
+      ];
+
+      // State
+      let items = loadItems();
+      let activeCategoryFilter = 'all';
+      let activeStatusFilter = 'all';
+      let searchQuery = '';
+      let toastTimer = null;
+
+      // DOM Elements
+      const watchlistRowsEl = document.getElementById('watchlistRows');
+      const searchInputEl = document.getElementById('searchInput');
+      const clearSearchBtnEl = document.getElementById('clearSearchBtn');
+      const visibleCountEl = document.getElementById('visibleCount');
+      const totalCountSmallEl = document.getElementById('totalCountSmall');
+
+      const statTotalEl = document.getElementById('statTotal');
+      const statSeriesEl = document.getElementById('statSeries');
+      const statMoviesEl = document.getElementById('statMovies');
+      const statDownloadedEl = document.getElementById('statDownloaded');
+      const statWatchedEl = document.getElementById('statWatched');
+      const statKidsEl = document.getElementById('statKids');
+
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeText = document.getElementById('themeText');
+
+      const exportBtn = document.getElementById('exportBtn');
+      const importBtn = document.getElementById('importBtn');
+      const importFileInput = document.getElementById('importFileInput');
+
+      const addModalOverlay = document.getElementById('addModalOverlay');
+      const openAddModalBtn = document.getElementById('openAddModalBtn');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const cancelModalBtn = document.getElementById('cancelModalBtn');
+      const addTitleForm = document.getElementById('addTitleForm');
+      const newTitleInput = document.getElementById('newTitleInput');
+      const newCategorySelect = document.getElementById('newCategorySelect');
+      const newDescInput = document.getElementById('newDescInput');
+
+      const cyberToast = document.getElementById('cyberToast');
+      const toastMessage = document.getElementById('toastMessage');
+
+      // Load & Save Helpers
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          console.warn('Could not load saved watchlist:', err);
+        }
+        return INITIAL_DATASET.map((item) => ({ ...item }));
+      }
+
+      function saveItems() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (err) {
+          console.warn('Could not save watchlist:', err);
+        }
+      }
+
+      // Theme Persistence
+      function initTheme() {
+        const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+        applyTheme(savedTheme);
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem(THEME_KEY, theme);
+        if (theme === 'light') {
+          themeIcon.textContent = '🌙';
+          themeText.textContent = 'الوضع الداكن';
+        } else {
+          themeIcon.textContent = '☀️';
+          themeText.textContent = 'الوضع الفاتح';
+        }
+      }
+
+      // Toast Notification
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        cyberToast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          cyberToast.classList.remove('show');
+        }, 2300);
+      }
+
+      // Copy English Title for Telegram Search
+      async function copyTitleForTelegram(fullTitle) {
+        const cleanTitle = fullTitle.replace(/\s*\(\d{4}\)\s*$/, '').trim();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(cleanTitle);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = cleanTitle;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          showToast('تم نسخ الاسم');
+        } catch (err) {
+          showToast('تعذر النسخ التلقائي');
+        }
+      }
+
+      // Filter Logic
+      function getFilteredItems() {
+        const q = searchQuery.trim().toLowerCase();
+
+        return items.filter((item) => {
+          // Search match
+          if (q) {
+            const matchesTitle = item.title.toLowerCase().includes(q);
+            const matchesDesc = item.desc.toLowerCase().includes(q);
+            const matchesCat = item.category.toLowerCase().includes(q);
+            if (!matchesTitle && !matchesDesc && !matchesCat) return false;
+          }
+
+          // Category / Type filter
+          if (activeCategoryFilter === 'series' && item.type !== 'series') return false;
+          if (activeCategoryFilter === 'movie' && item.type !== 'movie') return false;
+          if (
+            activeCategoryFilter !== 'all' &&
+            activeCategoryFilter !== 'series' &&
+            activeCategoryFilter !== 'movie' &&
+            item.category !== activeCategoryFilter
+          ) {
+            return false;
+          }
+
+          // Status / Age Rating filter
+          if (activeStatusFilter === 'kids' && !item.kidFriendly) return false;
+          if (activeStatusFilter === 'adult' && item.kidFriendly) return false;
+          if (activeStatusFilter === 'downloaded' && !item.downloaded) return false;
+          if (activeStatusFilter === 'not-downloaded' && item.downloaded) return false;
+          if (activeStatusFilter === 'watched' && !item.watched) return false;
+          if (activeStatusFilter === 'not-watched' && item.watched) return false;
+
+          return true;
+        });
+      }
+
+      // Update HUD Stats
+      function updateStats(filteredCount) {
+        const total = items.length;
+        const seriesCount = items.filter((i) => i.type === 'series').length;
+        const moviesCount = items.filter((i) => i.type === 'movie').length;
+        const downloadedCount = items.filter((i) => i.downloaded).length;
+        const watchedCount = items.filter((i) => i.watched).length;
+        const kidsCount = items.filter((i) => i.kidFriendly).length;
+
+        statTotalEl.textContent = total;
+        statSeriesEl.textContent = seriesCount;
+        statMoviesEl.textContent = moviesCount;
+        statDownloadedEl.textContent = downloadedCount;
+        statWatchedEl.textContent = watchedCount;
+        statKidsEl.textContent = kidsCount;
+
+        visibleCountEl.textContent = filteredCount;
+        totalCountSmallEl.textContent = total;
+      }
+
+      // Render Watchlist Rows
+      function render() {
+        const filtered = getFilteredItems();
+        updateStats(filtered.length);
+
+        watchlistRowsEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'empty-state';
+          emptyDiv.innerHTML = `
+            <p>لا توجد نتائج مطابقة للبحث أو الفلاتر الحالية.</p>
+          `;
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'tool-btn';
+          resetBtn.textContent = 'إعادة ضبط الفلاتر';
+          resetBtn.addEventListener('click', () => {
+            searchQuery = '';
+            searchInputEl.value = '';
+            clearSearchBtnEl.classList.remove('visible');
+            activeCategoryFilter = 'all';
+            activeStatusFilter = 'all';
+            syncFilterPills();
+            render();
+          });
+          emptyDiv.appendChild(resetBtn);
+          watchlistRowsEl.appendChild(emptyDiv);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        filtered.forEach((item) => {
+          const row = document.createElement('article');
+          row.className = 'watch-row';
+          row.dataset.id = item.id;
+
+          // --- Left Side (LTR) ---
+          const rowLeft = document.createElement('div');
+          rowLeft.className = 'row-left';
+
+          // Media Type Pill Badge (Far left edge)
+          const typeBadge = document.createElement('button');
+          typeBadge.type = 'button';
+          typeBadge.className = `type-badge ${item.type === 'series' ? 'series' : 'movie'}`;
+          typeBadge.textContent = item.type === 'series' ? 'مسلسل' : 'فيلم';
+          typeBadge.title = 'انقر للتبديل بين مسلسل وفيلم';
+          typeBadge.addEventListener('click', () => {
+            item.type = item.type === 'series' ? 'movie' : 'series';
+            saveItems();
+            render();
+            showToast(item.type === 'series' ? 'تم التحويل إلى مسلسل' : 'تم التحويل إلى فيلم');
+          });
+
+          // Title + Copy + Description
+          const titleBlock = document.createElement('div');
+          titleBlock.className = 'title-block';
+
+          const titleLine = document.createElement('div');
+          titleLine.className = 'title-line';
+
+          const engTitle = document.createElement('span');
+          engTitle.className = 'eng-title';
+          engTitle.textContent = item.title;
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'copy-btn';
+          copyBtn.textContent = '📋';
+          copyBtn.title = 'نسخ الاسم للبحث في تيليجرام';
+          copyBtn.addEventListener('click', () => copyTitleForTelegram(item.title));
+
+          titleLine.appendChild(engTitle);
+          titleLine.appendChild(copyBtn);
+
+          if (item.userAdded) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'delete-btn';
+            delBtn.textContent = '🗑️';
+            delBtn.title = 'حذف هذا العمل';
+            delBtn.addEventListener('click', () => {
+              items = items.filter((entry) => entry.id !== item.id);
+              saveItems();
+              render();
+              showToast('تم حذف العمل من القائمة');
+            });
+            titleLine.appendChild(delBtn);
+          }
+
+          const arDesc = document.createElement('div');
+          arDesc.className = 'ar-desc';
+          arDesc.textContent = item.desc;
+
+          titleBlock.appendChild(titleLine);
+          titleBlock.appendChild(arDesc);
+
+          rowLeft.appendChild(typeBadge);
+          rowLeft.appendChild(titleBlock);
+
+          // --- Right Side (RTL, 3 neat uniform columns) ---
+          const rowRight = document.createElement('div');
+          rowRight.className = 'row-right';
+
+          // Button 1: Downloaded
+          const downloadBtn = document.createElement('button');
+          downloadBtn.type = 'button';
+          downloadBtn.className = `status-btn downloaded${item.downloaded ? ' active' : ''}`;
+          downloadBtn.textContent = item.downloaded ? '✅ تم التنزيل' : '⬇️ تم التنزيل';
+          downloadBtn.addEventListener('click', () => {
+            item.downloaded = !item.downloaded;
+            saveItems();
+            render();
+          });
+
+          // Button 2: Watched
+          const watchedBtn = document.createElement('button');
+          watchedBtn.type = 'button';
+          watchedBtn.className = `status-btn watched${item.watched ? ' active' : ''}`;
+          watchedBtn.textContent = item.watched ? '👁️✅ تمت المشاهدة' : '👁️ تمت المشاهدة';
+          watchedBtn.addEventListener('click', () => {
+            item.watched = !item.watched;
+            saveItems();
+            render();
+          });
+
+          // Button 3: Age Rating Toggle
+          const ratingBtn = document.createElement('button');
+          ratingBtn.type = 'button';
+          ratingBtn.className = `status-btn ${item.kidFriendly ? 'rating-kids' : 'rating-adult'}`;
+          ratingBtn.textContent = item.kidFriendly ? '🧸 مناسب للأطفال' : '🎬 +15';
+          ratingBtn.title = 'انقر لتبديل التصنيف العمري';
+          ratingBtn.addEventListener('click', () => {
+            item.kidFriendly = !item.kidFriendly;
+            saveItems();
+            render();
+          });
+
+          rowRight.appendChild(downloadBtn);
+          rowRight.appendChild(watchedBtn);
+          rowRight.appendChild(ratingBtn);
+
+          row.appendChild(rowLeft);
+          row.appendChild(rowRight);
+          fragment.appendChild(row);
+        });
+
+        watchlistRowsEl.appendChild(fragment);
+      }
+
+      // Sync Active Pill Styles
+      function syncFilterPills() {
+        document.querySelectorAll('#categoryFilters .filter-pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.cat === activeCategoryFilter);
+        });
+        document.querySelectorAll('#statusFilters .filter-pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.status === activeStatusFilter);
+        });
+      }
+
+      // Event Listeners: Search
+      searchInputEl.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtnEl.classList.toggle('visible', searchQuery.length > 0);
+        render();
+      });
+
+      clearSearchBtnEl.addEventListener('click', () => {
+        searchQuery = '';
+        searchInputEl.value = '';
+        clearSearchBtnEl.classList.remove('visible');
+        searchInputEl.focus();
+        render();
+      });
+
+      // Event Listeners: Category Filter Pills
+      document.getElementById('categoryFilters').addEventListener('click', (e) => {
+        const pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        activeCategoryFilter = pill.dataset.cat;
+        syncFilterPills();
+        render();
+      });
+
+      // Event Listeners: Status Filter Pills
+      document.getElementById('statusFilters').addEventListener('click', (e) => {
+        const pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        activeStatusFilter = pill.dataset.status;
+        syncFilterPills();
+        render();
+      });
+
+      // Theme Toggle
+      themeToggleBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'light' ? 'dark' : 'light');
+      });
+
+      // Export JSON Backup
+      exportBtn.addEventListener('click', () => {
+        const dataStr = JSON.stringify(items, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `clean-watchlist-backup-${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير النسخة الاحتياطية');
+      });
+
+      // Import JSON Backup
+      importBtn.addEventListener('click', () => {
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!Array.isArray(parsed)) {
+              throw new Error('Invalid backup format');
+            }
+            const sanitized = parsed
+              .filter((entry) => entry && typeof entry.title === 'string')
+              .map((entry, idx) => ({
+                id: entry.id || `imported-${Date.now()}-${idx}`,
+                title: entry.title.trim(),
+                type: entry.type === 'series' ? 'series' : 'movie',
+                category: entry.category || (entry.type === 'series' ? 'المسلسلات' : 'أفلام التحقيق والأكشن'),
+                desc: typeof entry.desc === 'string' ? entry.desc : '',
+                kidFriendly: Boolean(entry.kidFriendly),
+                downloaded: Boolean(entry.downloaded),
+                watched: Boolean(entry.watched),
+                userAdded: Boolean(entry.userAdded)
+              }));
+
+            if (sanitized.length === 0) {
+              showToast('الملف لا يحتوي على عناصر صالحة');
+              return;
+            }
+
+            items = sanitized;
+            saveItems();
+            render();
+            showToast(`تم استيراد ${sanitized.length} عملاً بنجاح`);
+          } catch (err) {
+            showToast('فشل استيراد الملف: تأكد من صحة صيغة JSON');
+          } finally {
+            importFileInput.value = '';
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Modal Handling
+      function openModal() {
+        addTitleForm.reset();
+        // Default type is movie -> sync category
+        newCategorySelect.value = 'أفلام التحقيق والأكشن';
+        addModalOverlay.classList.add('open');
+        setTimeout(() => newTitleInput.focus(), 60);
+      }
+
+      function closeModal() {
+        addModalOverlay.classList.remove('open');
+      }
+
+      openAddModalBtn.addEventListener('click', openModal);
+      closeModalBtn.addEventListener('click', closeModal);
+      cancelModalBtn.addEventListener('click', closeModal);
+
+      addModalOverlay.addEventListener('click', (e) => {
+        if (e.target === addModalOverlay) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && addModalOverlay.classList.contains('open')) {
+          closeModal();
+        }
+      });
+
+      // Auto-suggest category when switching radio type in modal
+      addTitleForm.querySelectorAll('input[name="newType"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          if (e.target.value === 'series') {
+            newCategorySelect.value = 'المسلسلات';
+          } else if (newCategorySelect.value === 'المسلسلات') {
+            newCategorySelect.value = 'أفلام التحقيق والأكشن';
+          }
+        });
+      });
+
+      // Submit New Title
+      addTitleForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = newTitleInput.value.trim();
+        const desc = newDescInput.value.trim();
+        const type = addTitleForm.querySelector('input[name="newType"]:checked').value;
+        const category = newCategorySelect.value;
+        const ratingVal = addTitleForm.querySelector('input[name="newRating"]:checked').value;
+
+        if (!title || !desc) return;
+
+        const newItem = {
+          id: `user-${Date.now()}`,
+          title,
+          type,
+          category,
+          desc,
+          kidFriendly: ratingVal === 'kids',
+          downloaded: false,
+          watched: false,
+          userAdded: true
+        };
+
+        items.push(newItem);
+        saveItems();
+        closeModal();
+        render();
+        showToast('تمت إضافة العمل إلى القائمة');
+
+        // Scroll smoothly to the newly added row at the bottom
+        setTimeout(() => {
+          const addedRow = watchlistRowsEl.querySelector(`[data-id="${newItem.id}"]`);
+          if (addedRow) {
+            addedRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }, 60);
+      });
+
+      // Initialize App
+      initTheme();
+      render();
+    })();
+  </script>
+</body>
+</html>
